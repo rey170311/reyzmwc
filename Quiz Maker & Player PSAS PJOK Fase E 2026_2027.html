@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Maker & Player - PSAS PJOK Fase E (2026/2027)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        sport: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & print styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Custom Confirmation Modal (Pengganti confirm() bawaan browser) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="confirm-icon-bg" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    Batal
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Identity Banner -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-white shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-900 shadow-lg shrink-0">
+                        <i class="fa-solid fa-medal text-2xl sm:text-3xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 rounded-full">
+                                PSAS Ganjil 2026/2027
+                            </span>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold bg-white/15 text-emerald-200 rounded-full">
+                                Fase E / Kelas X TJKT 1–8
+                            </span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                            Quiz Studio & Bank Soal PJOK
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            SMK Hasyim Asy'ari Bojong • Penyusun Kisi-Kisi: <span class="text-amber-300 font-medium">Haekal Aminudin, S.Pd.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Cards in Header -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-white/10 backdrop-blur-md p-2.5 rounded-2xl border border-white/10">
+                    <div class="px-3 py-1.5 text-center border-r border-white/10">
+                        <div class="text-lg sm:text-xl font-extrabold text-emerald-400" id="stat-total-questions">16</div>
+                        <div class="text-[11px] text-slate-300 font-medium">Soal Tersedia</div>
+                    </div>
+                    <div class="px-3 py-1.5 text-center border-r border-white/10">
+                        <div class="text-lg sm:text-xl font-extrabold text-amber-400">50</div>
+                        <div class="text-[11px] text-slate-300 font-medium">Indikator Kisi</div>
+                    </div>
+                    <div class="px-3 py-1.5 text-center">
+                        <div class="text-lg sm:text-xl font-extrabold text-sky-300" id="stat-coverage">32%</div>
+                        <div class="text-[11px] text-slate-300 font-medium">Terisi Soal</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="mt-6 flex overflow-x-auto gap-2 pb-1 no-scrollbar" aria-label="Navigasi Utama">
+                <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-emerald-500 text-slate-950 shadow-md">
+                    <i class="fa-solid fa-play-circle"></i>
+                    <span>Mode Latihan Kuis</span>
+                </button>
+                <button onclick="switchTab('builder')" id="tab-btn-builder" class="tab-btn flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Pembuat Soal (Quiz Builder)</span>
+                </button>
+                <button onclick="switchTab('bank')" id="tab-btn-bank" class="tab-btn flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Bank Soal & 50 Kisi-Kisi</span>
+                </button>
+                <button onclick="switchTab('generator')" id="tab-btn-generator" class="tab-btn flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                    <span>Generator Soal Cepat</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1 (DEFAULT ACTIVE FOR IMMEDIATE PLAY): MODE LATIHAN KUIS          -->
+        <!-- ===================================================================== -->
+        <section id="tab-quiz" class="tab-content fade-in">
+            <!-- Quiz Setup / Lobby View -->
+            <div id="quiz-lobby" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="max-w-3xl mx-auto text-center mb-8">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-3">
+                        <i class="fa-solid fa-stopwatch"></i> Simulasi Ujian Interaktif
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Latihan Soal PSAS PJOK Kelas X</h2>
+                    <p class="text-slate-600 mt-2 text-sm sm:text-base">
+                        Uji pemahaman Anda berdasarkan kisi-kisi resmi semester ganjil. Pilih cakupan materi dan pengaturan waktu sebelum memulai kuis.
+                    </p>
+                </div>
+
+                <div class="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                    <!-- Pilih Materi -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                            1. Pilih Materi Pokok
+                        </label>
+                        <select id="quiz-topic-filter" onchange="updateQuizLobbyCount()" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                            <option value="ALL">Semua Materi Pokok (Campuran)</option>
+                            <option value="Pola Hidup Sehat">1. Pola Hidup Sehat (Kisi No. 1–12)</option>
+                            <option value="Kebugaran Jasmani">2. Kebugaran Jasmani (Kisi No. 13–23)</option>
+                            <option value="Permainan Bola Basket">3. Permainan Bola Basket (Kisi No. 24–36)</option>
+                            <option value="Permainan Bola Voli">4. Permainan Bola Voli (Kisi No. 37–50)</option>
+                        </select>
+                        <p class="text-xs text-slate-500 mt-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info text-emerald-600"></i>
+                            <span>Tersedia <strong id="lobby-available-count" class="text-slate-800">16</strong> soal siap dikerjakan pada kategori ini.</span>
+                        </p>
+                    </div>
+
+                    <!-- Pengaturan Kuis -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                            2. Pengaturan Pengerjaan
+                        </label>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between cursor-pointer bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+                                <span class="text-sm font-medium text-slate-700"><i class="fa-regular fa-clock text-amber-500 mr-2"></i>Aktifkan Timer (1,5 menit/soal)</span>
+                                <input type="checkbox" id="quiz-enable-timer" checked class="w-4 h-4 accent-emerald-600 rounded">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+                                <span class="text-sm font-medium text-slate-700"><i class="fa-solid fa-shuffle text-sky-500 mr-2"></i>Acak Urutan Soal</span>
+                                <input type="checkbox" id="quiz-shuffle" class="w-4 h-4 accent-emerald-600 rounded">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Distribusi 4 Materi -->
+                <div class="max-w-4xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8" id="lobby-topic-cards">
+                    <!-- Diisi lewat JS -->
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startQuiz()" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Mulai Kerjakan Kuis Sekarang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Quiz Player View -->
+            <div id="quiz-player" class="hidden">
+                <!-- Top Bar: Progress & Timer -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="player-badge-topic" class="px-3 py-1 rounded-xl text-xs font-bold bg-navy-800 text-white">
+                            Pola Hidup Sehat
+                        </span>
+                        <span id="player-badge-level" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-100 text-amber-800">
+                            Level C1
+                        </span>
+                        <span id="player-badge-kisi" class="hidden sm:inline-block px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 text-slate-600">
+                            Kisi No. 1
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <div id="player-timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="player-timer-display">24:00</span>
+                        </div>
+                        <button onclick="confirmQuitQuiz()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition">
+                            <i class="fa-solid fa-xmark mr-1"></i> Keluar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Grid: Question Area + Number Navigator -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Question Card (8 cols) -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                                <span class="text-sm font-extrabold text-emerald-700">
+                                    PERTANYAAN <span id="player-q-number">1</span> DARI <span id="player-q-total">16</span>
+                                </span>
+                                <span id="player-q-indicator" class="text-xs text-slate-400 italic text-right max-w-xs truncate">
+                                    Indikator kisi-kisi...
+                                </span>
+                            </div>
+
+                            <!-- Question Stem -->
+                            <div id="player-q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6">
+                                Memuat pertanyaan...
+                            </div>
+
+                            <!-- Options A-E -->
+                            <div id="player-options-container" class="space-y-3">
+                                <!-- Diisi dinamis lewat JS -->
+                            </div>
+                        </div>
+
+                        <!-- Bottom Navigation Buttons -->
+                        <div class="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <button id="btn-prev-q" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                                <i class="fa-solid fa-arrow-left mr-1.5"></i> Sebelumnya
+                            </button>
+
+                            <button id="btn-doubt-q" onclick="toggleDoubtCurrent()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                                <i class="fa-regular fa-flag mr-1.5"></i> <span id="btn-doubt-text">Ragu-Ragu</span>
+                            </button>
+
+                            <button id="btn-next-q" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+                                Selanjutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question Navigator Sidebar (4 cols) -->
+                    <div class="lg:col-span-4 space-y-5">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center justify-between">
+                                <span>Navigasi Nomor Soal</span>
+                                <span id="nav-answered-summary" class="text-xs font-semibold text-emerald-600">0/16 Terjawab</span>
+                            </h3>
+                            <div id="player-number-grid" class="grid grid-cols-5 gap-2 mb-4">
+                                <!-- Tombol nomor soal -->
+                            </div>
+                            <div class="flex flex-wrap gap-3 text-xs text-slate-500 pt-3 border-t border-slate-100">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Terjawab</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum</span>
+                            </div>
+                        </div>
+
+                        <button onclick="confirmSubmitQuiz()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Selesai & Kumpulkan Jawaban</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Result & Detailed Review View -->
+            <div id="quiz-result" class="hidden space-y-6">
+                <!-- Score Summary Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-slate-900 to-emerald-900 p-6 sm:p-8 text-white text-center">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
+                            Hasil Evaluasi Latihan PSAS PJOK
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold">Selamat! Latihan Selesai</h2>
+                        <p id="result-predicate" class="text-amber-300 font-semibold mt-1 text-sm sm:text-base">Predikat: Sangat Baik</p>
+
+                        <div class="max-w-2xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                            <div class="bg-white/10 backdrop-blur rounded-2xl p-4">
+                                <div id="res-score-val" class="text-3xl font-black text-emerald-400">100</div>
+                                <div class="text-xs text-slate-300 mt-1">Nilai Akhir (0–100)</div>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur rounded-2xl p-4">
+                                <div id="res-correct-val" class="text-3xl font-black text-white">16</div>
+                                <div class="text-xs text-slate-300 mt-1">Jawaban Benar</div>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur rounded-2xl p-4">
+                                <div id="res-wrong-val" class="text-3xl font-black text-rose-400">0</div>
+                                <div class="text-xs text-slate-300 mt-1">Jawaban Salah</div>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur rounded-2xl p-4">
+                                <div id="res-time-val" class="text-2xl font-black text-amber-300 mt-1">02:15</div>
+                                <div class="text-xs text-slate-300 mt-1">Waktu Pengerjaan</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex flex-wrap justify-center gap-3">
+                            <button onclick="resetToLobby()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                                <i class="fa-solid fa-rotate-right mr-1.5"></i> Ulangi / Pilih Materi Lain
+                            </button>
+                            <button onclick="switchTab('builder')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+                                <i class="fa-solid fa-plus mr-1.5"></i> Tambah Soal Baru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Answer Review -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-chart text-emerald-600"></i>
+                        <span>Pembahasan & Koreksi Tiap Nomor</span>
+                    </h3>
+                    <div id="result-review-list" class="space-y-4">
+                        <!-- Diisi otomatis setelah submit -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PEMBUAT SOAL (QUIZ BUILDER)                                    -->
+        <!-- ===================================================================== -->
+        <section id="tab-builder" class="tab-content hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Form Pembuat / Editor Soal (8 cols) -->
+                <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+                        <div>
+                            <h2 id="builder-form-title" class="text-xl font-extrabold text-slate-900">Buat Soal Pilihan Ganda Baru</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Sesuaikan dengan Kisi-Kisi PSAS PJOK Fase E (Opsi A–E).</p>
+                        </div>
+                        <button type="button" onclick="resetBuilderForm()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                            <i class="fa-solid fa-eraser mr-1"></i> Bersihkan Form
+                        </button>
+                    </div>
+
+                    <form id="question-form" onsubmit="handleSaveQuestion(event)" class="space-y-5">
+                        <input type="hidden" id="edit-question-id" value="">
+
+                        <!-- Baris 1: Pilih dari 50 Indikator Kisi-Kisi (Opsional/Otomatis) -->
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                            <label for="builder-kisi-select" class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">
+                                <i class="fa-solid fa-link mr-1"></i> Hubungkan dengan Indikator Kisi-Kisi (No. 1–50)
+                            </label>
+                            <select id="builder-kisi-select" onchange="applyKisiToBuilder()" class="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">-- Pilih Nomor Kisi-Kisi untuk Mengisi Otomatis (Opsional) --</option>
+                                <!-- Diisi JS dari 50 indikator -->
+                            </select>
+                        </div>
+
+                        <!-- Baris 2: Materi Pokok, Nomor Kisi, & Level Kognitif -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Materi Pokok <span class="text-rose-500">*</span></label>
+                                <select id="builder-topic" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    <option value="Pola Hidup Sehat">Pola Hidup Sehat</option>
+                                    <option value="Kebugaran Jasmani">Kebugaran Jasmani</option>
+                                    <option value="Permainan Bola Basket">Permainan Bola Basket</option>
+                                    <option value="Permainan Bola Voli">Permainan Bola Voli</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Level Kognitif <span class="text-rose-500">*</span></label>
+                                <select id="builder-level" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    <option value="C1">C1 (Mengingat)</option>
+                                    <option value="C2">C2 (Memahami)</option>
+                                    <option value="C3">C3 (Menerapkan)</option>
+                                    <option value="C4">C4 (Menganalisis)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Baris 3: Indikator Soal -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Indikator Soal <span class="text-rose-500">*</span></label>
+                            <input type="text" id="builder-indicator" required placeholder="Contoh: Peserta didik dapat mengidentifikasi kepanjangan istilah NAPZA." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+
+                        <!-- Baris 4: Teks Pertanyaan -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Teks Pertanyaan / Stimulus Soal <span class="text-rose-500">*</span></label>
+                            <textarea id="builder-question" rows="3" required placeholder="Tuliskan pertanyaan pilihan ganda di sini (bisa diawali ilustrasi situasi permainan atau kasus kesehatan)..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                        </div>
+
+                        <!-- Baris 5: Opsi Pilihan Ganda A - E -->
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-700">Pilihan Jawaban (A–E) & Pilih Kunci Jawaban <span class="text-rose-500">*</span></label>
+                            
+                            <div class="flex items-center gap-2.5">
+                                <input type="radio" name="correctOption" value="A" id="radio-A" required class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Tandai A sebagai kunci jawaban">
+                                <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">A</span>
+                                <input type="text" id="opt-A" required placeholder="Pilihan jawaban A..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+
+                            <div class="flex items-center gap-2.5">
+                                <input type="radio" name="correctOption" value="B" id="radio-B" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Tandai B sebagai kunci jawaban">
+                                <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">B</span>
+                                <input type="text" id="opt-B" required placeholder="Pilihan jawaban B..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+
+                            <div class="flex items-center gap-2.5">
+                                <input type="radio" name="correctOption" value="C" id="radio-C" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Tandai C sebagai kunci jawaban">
+                                <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">C</span>
+                                <input type="text" id="opt-C" required placeholder="Pilihan jawaban C..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+
+                            <div class="flex items-center gap-2.5">
+                                <input type="radio" name="correctOption" value="D" id="radio-D" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Tandai D sebagai kunci jawaban">
+                                <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">D</span>
+                                <input type="text" id="opt-D" required placeholder="Pilihan jawaban D..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+
+                            <div class="flex items-center gap-2.5">
+                                <input type="radio" name="correctOption" value="E" id="radio-E" class="w-4 h-4 accent-emerald-600 cursor-pointer" title="Tandai E sebagai kunci jawaban">
+                                <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">E</span>
+                                <input type="text" id="opt-E" required placeholder="Pilihan jawaban E..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <p class="text-[11px] text-slate-500"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Klik tombol bulat di sebelah kiri huruf untuk menentukan <strong>Kunci Jawaban</strong> yang benar.</p>
+                        </div>
+
+                        <!-- Baris 6: Pembahasan -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pembahasan / Penjelasan Jawaban</label>
+                            <textarea id="builder-explanation" rows="2" placeholder="Jelaskan mengapa kunci jawaban tersebut benar agar siswa dapat belajar saat evaluasi..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span id="builder-submit-text">Simpan Soal ke Bank Soal</span>
+                            </button>
+                            <button type="button" onclick="switchTab('bank')" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                                Lihat Daftar Soal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sidebar Panduan & Rekap Sebaran Soal (4 cols) -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-amber-500"></i>
+                            <span>Target Sebaran Kisi-Kisi (50 Soal)</span>
+                        </h3>
+                        <div class="space-y-3 text-xs" id="builder-distribution-bars">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
+                        <h3 class="text-sm font-bold text-amber-400 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>Panduan Level Kognitif</span>
+                        </h3>
+                        <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                            <li><strong class="text-white">C1 (Mengingat):</strong> Menyebutkan tokoh, tahun, istilah, ukuran lapangan, jumlah pemain.</li>
+                            <li><strong class="text-white">C2 (Memahami):</strong> Menjelaskan tujuan, membedakan zat/aktivitas, mengidentifikasi gambar.</li>
+                            <li><strong class="text-white">C3 (Menerapkan):</strong> Menghubungkan ilustrasi situasi permainan (passing, smash, rotasi, skor deuce) dengan teknik/aturan yang tepat.</li>
+                            <li><strong class="text-white">C4 (Menganalisis):</strong> Menganalisis dampak/risiko kasus kesehatan, literasi digital, atau ketepatan strategi.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: BANK SOAL & 50 INDIKATOR KISI-KISI                             -->
+        <!-- ===================================================================== -->
+        <section id="tab-bank" class="tab-content hidden fade-in space-y-6">
+            <!-- Control Header -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Bank Soal & Pemetaan 50 Indikator Kisi-Kisi</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Kelola soal yang sudah dibuat atau pilih indikator kisi-kisi (No. 1–50) untuk langsung membuat soal.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button onclick="exportQuestionsJSON()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
+                            <i class="fa-solid fa-download mr-1"></i> Export JSON
+                        </button>
+                        <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+                            <i class="fa-solid fa-upload mr-1"></i> Import JSON
+                            <input type="file" accept=".json" onchange="importQuestionsJSON(event)" class="hidden">
+                        </label>
+                        <button onclick="printQuestionSheet()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                            <i class="fa-solid fa-print mr-1"></i> Cetak Lembar Soal
+                        </button>
+                        <button onclick="confirmResetStorage()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Awal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-Switch: Lihat Daftar Soal Jadi vs Tabel 50 Kisi-Kisi -->
+                <div class="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                        <button onclick="switchBankSubView('kisi')" id="subbtn-kisi" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                            <i class="fa-solid fa-table-list mr-1.5 text-emerald-600"></i> Tabel 50 Indikator Kisi-Kisi
+                        </button>
+                        <button onclick="switchBankSubView('questions')" id="subbtn-questions" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                            <i class="fa-solid fa-file-circle-check mr-1.5 text-amber-500"></i> Daftar Soal Siap Pakai (<span id="subbtn-q-count">16</span>)
+                        </button>
+                    </div>
+
+                    <!-- Filter & Search -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="bank-filter-topic" onchange="renderBankViews()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+                            <option value="ALL">Semua Materi</option>
+                            <option value="Pola Hidup Sehat">Pola Hidup Sehat</option>
+                            <option value="Kebugaran Jasmani">Kebugaran Jasmani</option>
+                            <option value="Permainan Bola Basket">Permainan Bola Basket</option>
+                            <option value="Permainan Bola Voli">Permainan Bola Voli</option>
+                        </select>
+                        <select id="bank-filter-level" onchange="renderBankViews()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+                            <option value="ALL">Semua Level</option>
+                            <option value="C1">Level C1</option>
+                            <option value="C2">Level C2</option>
+                            <option value="C3">Level C3</option>
+                            <option value="C4">Level C4</option>
+                        </select>
+                        <div class="relative">
+                            <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                            <input type="text" id="bank-search" oninput="renderBankViews()" placeholder="Cari indikator / soal..." class="pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs w-48 sm:w-56 outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-View A: Tabel 50 Indikator Kisi-Kisi -->
+            <div id="bank-view-kisi" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-bold w-14 text-center">No</th>
+                                <th class="py-3.5 px-4 font-bold w-44">Materi Pokok</th>
+                                <th class="py-3.5 px-4 font-bold w-56">Submateri</th>
+                                <th class="py-3.5 px-4 font-bold">Indikator Soal</th>
+                                <th class="py-3.5 px-4 font-bold w-20 text-center">Level</th>
+                                <th class="py-3.5 px-4 font-bold w-24 text-center">Status</th>
+                                <th class="py-3.5 px-4 font-bold w-44 text-right no-print">Aksi Cepat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kisi-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sub-View B: Daftar Soal Jadi -->
+            <div id="bank-view-questions" class="hidden space-y-4">
+                <div id="questions-list-container" class="space-y-4">
+                    <!-- Kartu soal diisi via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: GENERATOR SOAL CEPAT (TEMPLATE HELPER C1-C4)                   -->
+        <!-- ===================================================================== -->
+        <section id="tab-generator" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="max-w-3xl mb-6">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2">
+                        <i class="fa-solid fa-bolt"></i> Asisten Penyusun Butir Soal
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Generator Kerangka Soal Otomatis (C1–C4)</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Pilih salah satu dari 50 indikator kisi-kisi di bawah ini. Sistem akan meracik draf stimulus pertanyaan, struktur opsi pengecoh (A–E), dan rumus penulisan sesuai taksonomi Bloom (C1–C4) untuk langsung Anda sunting di Pembuat Soal.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Panel Kontrol Generator (5 cols) -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Pilih Nomor Indikator Kisi-Kisi
+                            </label>
+                            <select id="gen-kisi-select" onchange="generateTemplateDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+                                <!-- Diisi JS -->
+                            </select>
+                        </div>
+
+                        <div id="gen-kisi-meta" class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                            <!-- Detail indikator terpilih -->
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Gaya Stimulus Soal
+                            </label>
+                            <select id="gen-style-select" onchange="generateTemplateDraft()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none">
+                                <option value="standard">Standar Akademik (Langsung & Jelas)</option>
+                                <option value="case">Studi Kasus / Ilustrasi Lapangan</option>
+                                <option value="hots">Analisis Pengecualian / Perbandingan (HOTS)</option>
+                            </select>
+                        </div>
+
+                        <button onclick="sendDraftToBuilder()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Gunakan Draf Ini di Pembuat Soal</span>
+                        </button>
+                    </div>
+
+                    <!-- Preview Kerangka Soal (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-900 text-slate-100 rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                                    <i class="fa-solid fa-file-lines mr-1.5"></i> Pratinjau Draf Kerangka Soal
+                                </span>
+                                <span id="gen-badge-level" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950">C1</span>
+                            </div>
+
+                            <div class="space-y-4 text-sm">
+                                <div>
+                                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Rumusan Pertanyaan:</div>
+                                    <div id="gen-preview-q" class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 text-white leading-relaxed">
+                                        Memuat draf...
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Kerangka Opsi Jawaban (A–E):</div>
+                                    <div id="gen-preview-opts" class="space-y-2 text-xs">
+                                        <!-- Opsi A-E -->
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Tips Penyusunan Pengecoh:</div>
+                                    <p id="gen-preview-tips" class="text-xs text-emerald-300 bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-3">
+                                        Tips...
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>
+                <strong>Quiz Studio PSAS PJOK</strong> • SMK Hasyim Asy'ari Bojong (Fase E / Kelas X TJKT 1–8)
+            </div>
+            <div>
+                Data tersimpan otomatis di penyimpanan lokal peramban (<code class="text-slate-700">localStorage</code>).
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC & DATA                                               -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. DATA LENGKAP 50 INDIKATOR KISI-KISI PSAS PJOK (SESUAI DOKUMEN PDF)
+        // =========================================================================
+        const KISI_KISI_DATA = [
+            // MATERI 1: POLA HIDUP SEHAT (1 - 12)
+            { no: 1, topic: "Pola Hidup Sehat", submateri: "Kepanjangan NAPZA", indicator: "Peserta didik dapat mengidentifikasi kepanjangan istilah NAPZA.", level: "C1" },
+            { no: 2, topic: "Pola Hidup Sehat", submateri: "Contoh zat psikotropika dan pengecualiannya", indicator: "Peserta didik dapat membedakan contoh zat psikotropika dengan zat lain pada pilihan jawaban.", level: "C2" },
+            { no: 3, topic: "Pola Hidup Sehat", submateri: "Dampak penyalahgunaan NAPZA bagi kesehatan fisik", indicator: "Peserta didik dapat menentukan dampak negatif penyalahgunaan NAPZA terhadap tubuh.", level: "C2" },
+            { no: 4, topic: "Pola Hidup Sehat", submateri: "Faktor kerentanan remaja terhadap NAPZA", indicator: "Peserta didik dapat mengidentifikasi faktor sosial yang dapat mendorong penyalahgunaan NAPZA.", level: "C2" },
+            { no: 5, topic: "Pola Hidup Sehat", submateri: "Pengertian seksualitas", indicator: "Peserta didik dapat mengenali ruang lingkup pengertian seksualitas.", level: "C1" },
+            { no: 6, topic: "Pola Hidup Sehat", submateri: "Risiko hubungan seksual sebelum menikah", indicator: "Peserta didik dapat menganalisis risiko kesehatan dari perilaku seksual berisiko.", level: "C4" },
+            { no: 7, topic: "Pola Hidup Sehat", submateri: "Tujuan pendidikan seks dan kesehatan reproduksi", indicator: "Peserta didik dapat menyimpulkan manfaat pendidikan seks bagi remaja.", level: "C4" },
+            { no: 8, topic: "Pola Hidup Sehat", submateri: "Pengaruh pergaulan dan tekanan teman sebaya", indicator: "Peserta didik dapat menganalisis faktor lingkungan yang memengaruhi perubahan perilaku remaja.", level: "C4" },
+            { no: 9, topic: "Pola Hidup Sehat", submateri: "Pengaruh media sosial dan literasi digital", indicator: "Peserta didik dapat menganalisis pengaruh paparan konten digital terhadap persepsi perilaku berisiko.", level: "C4" },
+            { no: 10, topic: "Pola Hidup Sehat", submateri: "Mengenali gejala gonore dalam ilustrasi", indicator: "Peserta didik dapat mengidentifikasi penyakit berdasarkan ilustrasi gejala yang disajikan.", level: "C3" },
+            { no: 11, topic: "Pola Hidup Sehat", submateri: "Mengenali gejala sifilis dalam ilustrasi", indicator: "Peserta didik dapat mengidentifikasi penyakit berdasarkan ilustrasi gejala yang disajikan.", level: "C3" },
+            { no: 12, topic: "Pola Hidup Sehat", submateri: "Identifikasi HIV/AIDS melalui gambar", indicator: "Peserta didik dapat mengenali penyakit yang ditunjukkan melalui gambar pada soal.", level: "C2" },
+
+            // MATERI 2: KEBUGARAN JASMANI (13 - 23)
+            { no: 13, topic: "Kebugaran Jasmani", submateri: "Pengertian kebugaran jasmani menurut Sadoso Sumosardjuno", indicator: "Peserta didik dapat menentukan inti pengertian kebugaran jasmani.", level: "C2" },
+            { no: 14, topic: "Kebugaran Jasmani", submateri: "Latihan lari 12 menit dan daya tahan", indicator: "Peserta didik dapat menghubungkan bentuk latihan dengan komponen kebugaran yang dominan.", level: "C3" },
+            { no: 15, topic: "Kebugaran Jasmani", submateri: "Pengertian kekuatan otot (strength)", indicator: "Peserta didik dapat mengidentifikasi istilah komponen kebugaran berdasarkan definisinya.", level: "C1" },
+            { no: 16, topic: "Kebugaran Jasmani", submateri: "Manfaat latihan push up", indicator: "Peserta didik dapat menentukan kelompok otot yang terutama dilatih melalui push up.", level: "C2" },
+            { no: 17, topic: "Kebugaran Jasmani", submateri: "Manfaat latihan sit up", indicator: "Peserta didik dapat menentukan sasaran utama latihan sit up.", level: "C2" },
+            { no: 18, topic: "Kebugaran Jasmani", submateri: "Latihan lompat tangga satu kaki bergantian", indicator: "Peserta didik dapat menganalisis komponen kebugaran yang dilatih melalui aktivitas tersebut.", level: "C3" },
+            { no: 19, topic: "Kebugaran Jasmani", submateri: "Keteraturan latihan, gizi, dan istirahat", indicator: "Peserta didik dapat menentukan kebiasaan yang mendukung kebugaran jasmani.", level: "C3" },
+            { no: 20, topic: "Kebugaran Jasmani", submateri: "Aktivitas side to side touch", indicator: "Peserta didik dapat menghubungkan gerakan dengan komponen kelincahan dan koordinasi.", level: "C3" },
+            { no: 21, topic: "Kebugaran Jasmani", submateri: "Identifikasi aktivitas kebugaran melalui gambar", indicator: "Peserta didik dapat mengidentifikasi nama aktivitas berdasarkan gambar pada soal.", level: "C2" },
+            { no: 22, topic: "Kebugaran Jasmani", submateri: "Manfaat kebugaran dalam aktivitas jalan sehat", indicator: "Peserta didik dapat menyimpulkan manfaat kebugaran jasmani dari ilustrasi aktivitas.", level: "C4" },
+            { no: 23, topic: "Kebugaran Jasmani", submateri: "Manfaat latihan kebugaran secara rutin", indicator: "Peserta didik dapat menganalisis manfaat latihan terhadap stamina dan produktivitas.", level: "C4" },
+
+            // MATERI 3: PERMAINAN BOLA BASKET (24 - 36)
+            { no: 24, topic: "Permainan Bola Basket", submateri: "Tokoh pencipta permainan bola basket", indicator: "Peserta didik dapat menyebutkan tokoh pencipta permainan bola basket.", level: "C1" },
+            { no: 25, topic: "Permainan Bola Basket", submateri: "Tahun penciptaan permainan bola basket", indicator: "Peserta didik dapat mengidentifikasi tahun awal penciptaan bola basket.", level: "C1" },
+            { no: 26, topic: "Permainan Bola Basket", submateri: "Tujuan utama permainan bola basket", indicator: "Peserta didik dapat menjelaskan tujuan utama permainan bola basket.", level: "C2" },
+            { no: 27, topic: "Permainan Bola Basket", submateri: "Jumlah pemain inti di lapangan", indicator: "Peserta didik dapat menyebutkan jumlah pemain inti satu tim di lapangan.", level: "C1" },
+            { no: 28, topic: "Permainan Bola Basket", submateri: "Teknik dasar dribbling", indicator: "Peserta didik dapat mengidentifikasi teknik menggiring bola.", level: "C1" },
+            { no: 29, topic: "Permainan Bola Basket", submateri: "Ukuran lapangan bola basket", indicator: "Peserta didik dapat menentukan ukuran panjang dan lebar lapangan sesuai opsi pada soal.", level: "C1" },
+            { no: 30, topic: "Permainan Bola Basket", submateri: "Ukuran keliling dan berat bola basket", indicator: "Peserta didik dapat mengidentifikasi ukuran bola basket berdasarkan pilihan jawaban.", level: "C1" },
+            { no: 31, topic: "Permainan Bola Basket", submateri: "Durasi dua quarter menurut FIBA", indicator: "Peserta didik dapat menghitung durasi dua quarter berdasarkan ketentuan yang dicantumkan dalam soal.", level: "C3" },
+            { no: 32, topic: "Permainan Bola Basket", submateri: "Sejarah pendirian PERBASI", indicator: "Peserta didik dapat mengidentifikasi tanggal pendirian organisasi bola basket nasional.", level: "C1" },
+            { no: 33, topic: "Permainan Bola Basket", submateri: "Teknik chest pass dalam situasi permainan", indicator: "Peserta didik dapat mengidentifikasi teknik operan dari depan dada berdasarkan ilustrasi.", level: "C3" },
+            { no: 34, topic: "Permainan Bola Basket", submateri: "Teknik jump shoot dalam situasi permainan", indicator: "Peserta didik dapat mengidentifikasi teknik menembak sambil melompat berdasarkan ilustrasi.", level: "C3" },
+            { no: 35, topic: "Permainan Bola Basket", submateri: "Teknik bounce pass dalam situasi permainan", indicator: "Peserta didik dapat mengidentifikasi teknik operan pantul berdasarkan ilustrasi.", level: "C3" },
+            { no: 36, topic: "Permainan Bola Basket", submateri: "Teknik overhead pass dalam situasi permainan", indicator: "Peserta didik dapat mengidentifikasi teknik operan dari atas kepala berdasarkan ilustrasi.", level: "C3" },
+
+            // MATERI 4: PERMAINAN BOLA VOLI (37 - 50)
+            { no: 37, topic: "Permainan Bola Voli", submateri: "Tokoh pencipta permainan bola voli", indicator: "Peserta didik dapat menyebutkan tokoh pencipta permainan bola voli.", level: "C1" },
+            { no: 38, topic: "Permainan Bola Voli", submateri: "Perubahan nama Mintonette menjadi Volley Ball", indicator: "Peserta didik dapat mengidentifikasi tahun perubahan nama permainan.", level: "C1" },
+            { no: 39, topic: "Permainan Bola Voli", submateri: "Organisasi bola voli dunia dan tahun berdiri", indicator: "Peserta didik dapat mengenali nama organisasi internasional dan tahun pendiriannya sesuai materi pada soal.", level: "C1" },
+            { no: 40, topic: "Permainan Bola Voli", submateri: "Tanggal pendirian PBVSI", indicator: "Peserta didik dapat mengidentifikasi tanggal pendirian organisasi bola voli nasional.", level: "C1" },
+            { no: 41, topic: "Permainan Bola Voli", submateri: "Teknik passing bawah", indicator: "Peserta didik dapat mengidentifikasi passing bawah berdasarkan gerakan menerima bola.", level: "C3" },
+            { no: 42, topic: "Permainan Bola Voli", submateri: "Teknik passing atas", indicator: "Peserta didik dapat mengidentifikasi passing atas berdasarkan posisi tangan dan arah bola.", level: "C3" },
+            { no: 43, topic: "Permainan Bola Voli", submateri: "Teknik servis bawah", indicator: "Peserta didik dapat mengidentifikasi servis bawah berdasarkan cara melakukan pukulan awal.", level: "C3" },
+            { no: 44, topic: "Permainan Bola Voli", submateri: "Teknik smash atau spike", indicator: "Peserta didik dapat mengidentifikasi teknik serangan melalui pukulan keras di dekat net.", level: "C3" },
+            { no: 45, topic: "Permainan Bola Voli", submateri: "Sistem skor dan keunggulan dua angka", indicator: "Peserta didik dapat menentukan skor minimal untuk memenangkan set ketika terjadi skor 24-24.", level: "C3" },
+            { no: 46, topic: "Permainan Bola Voli", submateri: "Ukuran lapangan bola voli", indicator: "Peserta didik dapat menentukan ukuran panjang dan lebar lapangan bola voli.", level: "C1" },
+            { no: 47, topic: "Permainan Bola Voli", submateri: "Tinggi net putra dan putri", indicator: "Peserta didik dapat menganalisis perbedaan tinggi net pada kategori putra dan putri.", level: "C3" },
+            { no: 48, topic: "Permainan Bola Voli", submateri: "Posisi dan tugas libero", indicator: "Peserta didik dapat mengidentifikasi posisi pemain berdasarkan tugas khusus dalam pertahanan.", level: "C3" },
+            { no: 49, topic: "Permainan Bola Voli", submateri: "Aturan rotasi pemain", indicator: "Peserta didik dapat menganalisis ketepatan tindakan rotasi setelah memperoleh hak servis.", level: "C4" },
+            { no: 50, topic: "Permainan Bola Voli", submateri: "Rotasi searah jarum jam dan perubahan posisi", indicator: "Peserta didik dapat menentukan pemain yang menempati posisi 1 setelah rotasi berdasarkan susunan awal.", level: "C3" }
+        ];
+
+        // =========================================================================
+        // 2. DATA AWAL 16 CONTOH SOAL PILIHAN GANDA (A-E) SIAP PAKAI
+        //    Mewakili ke-4 Materi Pokok & Level Kognitif C1-C4
+        // =========================================================================
+        const DEFAULT_QUESTIONS = [
+            // --- Pola Hidup Sehat (4 Soal) ---
+            {
+                id: "q-init-1",
+                kisiNo: 1,
+                topic: "Pola Hidup Sehat",
+                level: "C1",
+                indicator: "Peserta didik dapat mengidentifikasi kepanjangan istilah NAPZA.",
+                question: "Dalam upaya pencegahan penyalahgunaan zat terlarang di kalangan pelajar, pemerintah mengampanyekan bahaya NAPZA. Kepanjangan yang tepat dari istilah NAPZA adalah...",
+                options: {
+                    A: "Narkotika, Alkohol, Psikotropika, dan Zat Aditif lainnya",
+                    B: "Narkotika, Psikotropika, dan Zat Adiktif lainnya",
+                    C: "Narkoba, Psikotropika, dan Zat Antibiotik lainnya",
+                    D: "Narkotika, Psikologi, dan Zat Adiktif lainnya",
+                    E: "Narkoba, Psikotropika, dan Zat Aditif makanan"
+                },
+                answer: "B",
+                explanation: "NAPZA merupakan singkatan resmi dari Narkotika, Psikotropika, dan Zat Adiktif lainnya (zat yang menimbulkan ketergantungan/adiksi)."
+            },
+            {
+                id: "q-init-2",
+                kisiNo: 2,
+                topic: "Pola Hidup Sehat",
+                level: "C2",
+                indicator: "Peserta didik dapat membedakan contoh zat psikotropika dengan zat lain pada pilihan jawaban.",
+                question: "Psikotropika merupakan zat atau obat yang berkhasiat psikoaktif melalui pengaruh selektif pada susunan saraf pusat. Berikut ini yang BUKAN termasuk kelompok zat psikotropika adalah...",
+                options: {
+                    A: "Ekstasi (MDMA)",
+                    B: "Sabu-sabu (Metamfetamin)",
+                    C: "Diazepam dan Pil Koplo",
+                    D: "Kafein dalam kopi dan nikotin pada rokok",
+                    E: "LSD (Lysergic Acid Diethylamide)"
+                },
+                explanation: "Kafein dan nikotin termasuk kategori Zat Adiktif bukan narkotika maupun psikotropika, sedangkan Ekstasi, Sabu-sabu, Diazepam, dan LSD termasuk psikotropika."
+            },
+            {
+                id: "q-init-3",
+                kisiNo: 8,
+                topic: "Pola Hidup Sehat",
+                level: "C4",
+                indicator: "Peserta didik dapat menganalisis faktor lingkungan yang memengaruhi perubahan perilaku remaja.",
+                question: "Raka awalnya merupakan siswa yang disiplin dan aktif berolahraga. Namun sejak bergabung dengan kelompok nongkrong baru di luar sekolah, ia sering membolos dan mulai mencoba minuman keras demi dianggap setia kawan. Faktor utama yang memengaruhi perubahan perilaku Raka adalah...",
+                options: {
+                    A: "Kurangnya fasilitas olahraga di lingkungan sekolah",
+                    B: "Tekanan konformitas dan pengaruh negatif pergaulan teman sebaya",
+                    C: "Faktor genetik dan keturunan dari keluarga besar",
+                    D: "Tingginya beban tugas akademik di kelas X",
+                    E: "Ketidakmampuan mengelola waktu istirahat malam"
+                },
+                explanation: "Pada fase remaja, dorongan untuk diterima oleh kelompok (konformitas teman sebaya) sering membuat individu mengikuti perilaku berisiko lingkungan pergaulannya."
+            },
+            {
+                id: "q-init-4",
+                kisiNo: 10,
+                topic: "Pola Hidup Sehat",
+                level: "C3",
+                indicator: "Peserta didik dapat mengidentifikasi penyakit berdasarkan ilustrasi gejala yang disajikan.",
+                question: "Seorang pasien mengeluhkan rasa nyeri dan perih seperti terbakar saat buang air kecil, disertai keluarnya cairan kental berwarna putih kekuningan atau kehijauan dari saluran kemih. Berdasarkan ilustrasi gejala klinis tersebut, penyakit menular seksual yang dimaksud adalah...",
+                options: {
+                    A: "Sifilis (Raja Singa)",
+                    B: "Gonore (Kencing Nanah)",
+                    C: "Herpes Simpleks Genitalis",
+                    D: "Kandidiasis Vaginalis",
+                    E: "Hepatitis B"
+                },
+                explanation: "Gonore disebabkan oleh bakteri Neisseria gonorrhoeae dengan gejala khas nyeri saat berkemih dan keluarnya sekret/nanah kental dari saluran kelamin."
+            },
+
+            // --- Kebugaran Jasmani (4 Soal) ---
+            {
+                id: "q-init-5",
+                kisiNo: 13,
+                topic: "Kebugaran Jasmani",
+                level: "C2",
+                indicator: "Peserta didik dapat menentukan inti pengertian kebugaran jasmani.",
+                question: "Menurut ahli olahraga Indonesia, dr. Sadoso Sumosardjuno, inti dari pengertian kebugaran jasmani adalah kemampuan seseorang untuk menunaikan tugas sehari-hari dengan mudah...",
+                options: {
+                    A: "Hanya jika didukung oleh suplemen berenergi tinggi",
+                    B: "Tanpa merasa lelah yang berlebihan serta masih mempunyai cadangan tenaga untuk menikmati waktu senggang",
+                    C: "Dengan mencetak rekor kecepatan maksimal pada setiap cabang olahraga",
+                    D: "Tanpa memerlukan waktu istirahat dan tidur malam yang cukup",
+                    E: "Selama memiliki massa otot tubuh bagian atas yang besar"
+                },
+                explanation: "Sadoso Sumosardjuno mendefinisikan kebugaran jasmani sebagai kemampuan tubuh melakukan pekerjaan sehari-hari tanpa kelelahan berarti dan masih memiliki sisa/cadangan tenaga untuk keadaan darurat maupun waktu luang."
+            },
+            {
+                id: "q-init-6",
+                kisiNo: 14,
+                topic: "Kebugaran Jasmani",
+                level: "C3",
+                indicator: "Peserta didik dapat menghubungkan bentuk latihan dengan komponen kebugaran yang dominan.",
+                question: "Dalam tes kebugaran jasmani siswa SMK, peserta diminta melakukan lari terus-menerus selama 12 menit (Tes Cooper) mengelilingi lintasan atletik. Bentuk latihan dan tes tersebut bertujuan mengukur komponen kebugaran jasmani yang dominan berupa...",
+                options: {
+                    A: "Kelentukan sendi panggul (flexibility)",
+                    B: "Daya tahan jantung dan paru-paru (cardiorespiratory endurance)",
+                    C: "Kecepatan reaksi sesaat (reaction speed)",
+                    D: "Keseimbangan statis tubuh (balance)",
+                    E: "Daya ledak otot lengan (explosive power)"
+                },
+                explanation: "Lari 12 menit merupakan aktivitas aerobik berdurasi panjang yang menguji kapasitas VO2 max atau daya tahan jantung, paru-paru, dan peredaran darah."
+            },
+            {
+                id: "q-init-7",
+                kisiNo: 16,
+                topic: "Kebugaran Jasmani",
+                level: "C2",
+                indicator: "Peserta didik dapat menentukan kelompok otot yang terutama dilatih melalui push up.",
+                question: "Gerakan push up yang dilakukan dengan posisi tubuh lurus dari kepala hingga ujung kaki serta menekuk dan meluruskan siku secara terkontrol terutama bermanfaat untuk melatih kekuatan otot...",
+                options: {
+                    A: "Otot betis (gastrocnemius) dan paha depan",
+                    B: "Otot dada (pectoralis), bahu (deltoid), dan lengan belakang (triceps)",
+                    C: "Otot punggung bawah dan leher belakang",
+                    D: "Otot pinggul dan pergelangan kaki",
+                    E: "Otot paha belakang (hamstring) dan gluteus"
+                },
+                explanation: "Push up adalah latihan beban tubuh (bodyweight) yang berfokus pada otot tubuh bagian atas, khususnya otot dada (pectoralis major), bahu depan, dan trisep."
+            },
+            {
+                id: "q-init-8",
+                kisiNo: 23,
+                topic: "Kebugaran Jasmani",
+                level: "C4",
+                indicator: "Peserta didik dapat menganalisis manfaat latihan terhadap stamina dan produktivitas.",
+                question: "Siswa kelas X TJKT yang rutin berolahraga aerobik 3–4 kali seminggu terbukti lebih fokus saat praktik merakit jaringan komputer dibanding siswa yang pasif bergerak. Secara fisiologis, hal ini terjadi karena latihan kebugaran rutin mampu...",
+                options: {
+                    A: "Menghentikan kebutuhan tubuh terhadap asupan glukosa",
+                    B: "Meningkatkan efisiensi kerja jantung dan suplai oksigen ke otak sehingga stamina terjaga",
+                    C: "Menurunkan volume darah yang dipompa jantung setiap menitnya",
+                    D: "Membuat otot bekerja secara anaerobik sepanjang hari",
+                    E: "Menghilangkan seluruh asam laktat tanpa proses pemulihan"
+                },
+                explanation: "Latihan fisik teratur memperkuat otot jantung (stroke volume meningkat) dan melancarkan aliran darah beroksigen ke seluruh jaringan termasuk otak, sehingga meningkatkan konsentrasi dan produktivitas belajar."
+            },
+
+            // --- Permainan Bola Basket (4 Soal) ---
+            {
+                id: "q-init-9",
+                kisiNo: 24,
+                topic: "Permainan Bola Basket",
+                level: "C1",
+                indicator: "Peserta didik dapat menyebutkan tokoh pencipta permainan bola basket.",
+                question: "Permainan bola basket pertama kali diciptakan pada tahun 1891 di Springfield, Massachusetts, Amerika Serikat oleh seorang guru pendidikan jasmani bernama...",
+                options: {
+                    A: "William G. Morgan",
+                    B: "Dr. James Naismith",
+                    C: "Jules Rimet",
+                    D: "George Hancock",
+                    E: "Lewis Rober"
+                },
+                explanation: "Dr. James Naismith menciptakan bola basket pada Desember 1891 sebagai olahraga dalam ruangan selama musim dingin di YMCA Training School, Springfield."
+            },
+            {
+                id: "q-init-10",
+                kisiNo: 29,
+                topic: "Permainan Bola Basket",
+                level: "C1",
+                indicator: "Peserta didik dapat menentukan ukuran panjang dan lebar lapangan sesuai opsi pada soal.",
+                question: "Berdasarkan standar resmi Federasi Bola Basket Internasional (FIBA), ukuran panjang dan lebar lapangan permainan bola basket yang benar adalah...",
+                options: {
+                    A: "Panjang 18 meter dan lebar 9 meter",
+                    B: "Panjang 28 meter dan lebar 15 meter",
+                    C: "Panjang 26 meter dan lebar 14 meter",
+                    D: "Panjang 40 meter dan lebar 20 meter",
+                    E: "Panjang 23,77 meter dan lebar 10,97 meter"
+                },
+                explanation: "Ukuran lapangan bola basket standar FIBA adalah panjang 28 meter dan lebar 15 meter diukur dari sisi dalam garis batas."
+            },
+            {
+                id: "q-init-11",
+                kisiNo: 31,
+                topic: "Permainan Bola Basket",
+                level: "C3",
+                indicator: "Peserta didik dapat menghitung durasi dua quarter berdasarkan ketentuan yang dicantumkan dalam soal.",
+                question: "Sesuai peraturan resmi FIBA, satu pertandingan bola basket terdiri atas 4 quarter dengan durasi masing-masing 10 menit waktu bersih. Jika pertandingan telah berlangsung selama dua quarter penuh (babak pertama), maka total waktu bermain bersih yang telah dilalui adalah...",
+                options: {
+                    A: "15 menit",
+                    B: "20 menit",
+                    C: "24 menit",
+                    D: "30 menit",
+                    E: "40 menit"
+                },
+                explanation: "Menurut aturan FIBA, 1 quarter = 10 menit waktu bersih. Maka durasi 2 quarter = 2 × 10 menit = 20 menit."
+            },
+            {
+                id: "q-init-12",
+                kisiNo: 35,
+                topic: "Permainan Bola Basket",
+                level: "C3",
+                indicator: "Peserta didik dapat mengidentifikasi teknik operan pantul berdasarkan ilustrasi.",
+                question: "Saat melakukan serangan, seorang point guard dihadang ketat oleh pemain bertahan lawan yang bertubuh jauh lebih tinggi dengan tangan terentang ke atas. Untuk melewati jangkauan tangan lawan tersebut, ia mengoper bola dengan cara memantulkannya ke lantai sekitar dua pertiga jarak menuju rekan setim. Teknik operan ini disebut...",
+                options: {
+                    A: "Chest pass",
+                    B: "Overhead pass",
+                    C: "Bounce pass",
+                    D: "Baseball pass",
+                    E: "Behind the back pass"
+                },
+                explanation: "Bounce pass (operan pantul) sangat efektif digunakan untuk melewati penjagaan lawan yang tinggi atau rapat dengan memantulkan bola ke lantai."
+            },
+
+            // --- Permainan Bola Voli (4 Soal) ---
+            {
+                id: "q-init-13",
+                kisiNo: 37,
+                topic: "Permainan Bola Voli",
+                level: "C1",
+                indicator: "Peserta didik dapat menyebutkan tokoh pencipta permainan bola voli.",
+                question: "Permainan bola voli yang awalnya bernama 'Mintonette' pada tahun 1895 diciptakan oleh...",
+                options: {
+                    A: "Dr. James Naismith",
+                    B: "William G. Morgan",
+                    C: "Alfred T. Halstead",
+                    D: "Pierre de Coubertin",
+                    E: "Abner Doubleday"
+                },
+                explanation: "William G. Morgan menciptakan permainan Mintonette pada tahun 1895 di Holyoke, Massachusetts, yang kemudian diubah namanya menjadi Volley Ball oleh Alfred T. Halstead."
+            },
+            {
+                id: "q-init-14",
+                kisiNo: 45,
+                topic: "Permainan Bola Voli",
+                level: "C3",
+                indicator: "Peserta didik dapat menentukan skor minimal untuk memenangkan set ketika terjadi skor 24-24.",
+                question: "Dalam sistem rally point permainan bola voli pada set pertama hingga keempat, sebuah tim dinyatakan menang apabila mencapai poin 25 dengan selisih minimal 2 angka. Jika terjadi kedudukan imbang (deuce) pada skor 24–24, maka skor minimal untuk memenangkan set tersebut adalah...",
+                options: {
+                    A: "25–24",
+                    B: "26–24",
+                    C: "27–24",
+                    D: "25–23",
+                    E: "30–29"
+                },
+                explanation: "Saat terjadi deuce 24–24, pertandingan dilanjutkan hingga salah satu tim unggul selisih 2 poin, sehingga skor kemenangan minimal adalah 26–24."
+            },
+            {
+                id: "q-init-15",
+                kisiNo: 48,
+                topic: "Permainan Bola Voli",
+                level: "C3",
+                indicator: "Peserta didik dapat mengidentifikasi posisi pemain berdasarkan tugas khusus dalam pertahanan.",
+                question: "Dalam tim bola voli modern terdapat satu pemain yang mengenakan seragam berbeda warna, bertugas khusus memperkuat pertahanan baris belakang (menerima servis dan menahan smash), serta tidak diperbolehkan melakukan servis, smash di atas tinggi net, maupun blok. Posisi pemain tersebut adalah...",
+                options: {
+                    A: "Tosser / Setter",
+                    B: "Open Spiker",
+                    C: "Middle Blocker",
+                    D: "Libero",
+                    E: "Universal Player"
+                },
+                explanation: "Libero adalah pemain spesialis bertahan di area belakang dengan aturan khusus (seragam kontras, bebas keluar-masuk menggantikan pemain belakang, dilarang servis/blok/serangan di atas net)."
+            },
+            {
+                id: "q-init-16",
+                kisiNo: 50,
+                topic: "Permainan Bola Voli",
+                level: "C3",
+                indicator: "Peserta didik dapat menentukan pemain yang menempati posisi 1 setelah rotasi berdasarkan susunan awal.",
+                question: "Pada susunan awal permainan bola voli, Pemain A berada di posisi 1 (server), Pemain B di posisi 2 (depan kanan), Pemain C di posisi 3 (depan tengah), Pemain D di posisi 4 (depan kiri), Pemain E di posisi 5 (belakang kiri), dan Pemain F di posisi 6 (belakang tengah). Setelah tim tersebut berhasil merebut hak servis dari lawan, mereka melakukan rotasi searah jarum jam. Pemain yang menempati posisi 1 untuk melakukan servis adalah...",
+                options: {
+                    A: "Pemain F",
+                    B: "Pemain E",
+                    C: "Pemain B",
+                    D: "Pemain C",
+                    E: "Pemain D"
+                },
+                explanation: "Rotasi bola voli dilakukan searah jarum jam: posisi 2 bergeser ke posisi 1, posisi 3 ke 2, posisi 4 ke 3, posisi 5 ke 4, posisi 6 ke 5, dan posisi 1 ke 6. Karena Pemain B berada di posisi 2, ia bergeser ke posisi 1."
+            }
+        ];
+
+        // =========================================================================
+        // 3. STATE MANAGEMENT & LOCALSTORAGE
+        // =========================================================================
+        const STORAGE_KEY = "psas_pjok_2026_questions_v1";
+        let questions = [];
+        let currentBankSubView = "kisi"; // 'kisi' | 'questions'
+
+        // State untuk Interactive Quiz Player
+        let quizState = {
+            active: false,
+            items: [],
+            currentIndex: 0,
+            userAnswers: {}, // { index: 'A' }
+            doubts: {},      // { index: true }
+            timerEnabled: true,
+            secondsLeft: 0,
+            totalSeconds: 0,
+            timerInterval: null
+        };
+
+        // Load data saat aplikasi dibuka
+        function loadQuestionsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        questions = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal membaca localStorage:", e);
+            }
+            questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            saveQuestionsToStorage();
+        }
+
+        function saveQuestionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+            } catch (e) {
+                showToast("Peringatan: Gagal menyimpan ke penyimpanan browser.", "error");
+            }
+            updateAllStats();
+        }
+
+        // =========================================================================
+        // 4. UI UTILITIES: TOAST, MODAL CONFIRM, & TAB SWITCHING
+        // =========================================================================
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colors = {
+                success: "bg-slate-900 text-white border-emerald-500",
+                error: "bg-rose-900 text-white border-rose-400",
+                info: "bg-navy-800 text-white border-amber-400"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                error: "fa-circle-exclamation text-rose-300",
+                info: "fa-circle-info text-amber-400"
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.success}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById("confirm-modal");
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            const okBtn = document.getElementById("confirm-ok-btn");
+            const cancelBtn = document.getElementById("confirm-cancel-btn");
+
+            const cleanup = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function switchTab(tabName) {
+            // Hide all contents
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            // Reset all nav buttons
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white/10 text-slate-200 hover:bg-white/20";
+            });
+
+            // Activate selected
+            const targetSection = document.getElementById(`tab-${tabName}`);
+            const targetBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (targetSection) targetSection.classList.remove("hidden");
+            if (targetBtn) {
+                targetBtn.className = "tab-btn flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-emerald-500 text-slate-950 shadow-md";
+            }
+
+            if (tabName === "bank") renderBankViews();
+            if (tabName === "quiz") updateQuizLobbyCount();
+            if (tabName === "builder") renderBuilderDistribution();
+        }
+
+        function updateAllStats() {
+            const total = questions.length;
+            document.getElementById("stat-total-questions").textContent = total;
+            document.getElementById("subbtn-q-count").textContent = total;
+
+            // Hitung persentase indikator kisi-kisi yang sudah memiliki minimal 1 soal
+            const coveredKisi = new Set(questions.filter(q => q.kisiNo).map(q => Number(q.kisiNo)));
+            const coveragePct = Math.min(100, Math.round((coveredKisi.size / 50) * 100));
+            document.getElementById("stat-coverage").textContent = `${coveragePct}%`;
+
+            updateQuizLobbyCount();
+            renderBuilderDistribution();
+        }
+
+        // =========================================================================
+        // 5. TAB 1: MODE LATIHAN KUIS (INTERACTIVE QUIZ PLAYER)
+        // =========================================================================
+        function updateQuizLobbyCount() {
+            const filter = document.getElementById("quiz-topic-filter").value;
+            const filtered = filter === "ALL" ? questions : questions.filter(q => q.topic === filter);
+            document.getElementById("lobby-available-count").textContent = filtered.length;
+
+            // Render 4 kartu materi di lobby
+            const topics = [
+                { name: "Pola Hidup Sehat", kisi: "No. 1–12", icon: "fa-heart-pulse", color: "text-rose-600 bg-rose-50" },
+                { name: "Kebugaran Jasmani", kisi: "No. 13–23", icon: "fa-dumbbell", color: "text-emerald-600 bg-emerald-50" },
+                { name: "Permainan Bola Basket", kisi: "No. 24–36", icon: "fa-basketball", color: "text-amber-600 bg-amber-50" },
+                { name: "Permainan Bola Voli", kisi: "No. 37–50", icon: "fa-volleyball", color: "text-sky-600 bg-sky-50" }
+            ];
+
+            const cardsHtml = topics.map(t => {
+                const count = questions.filter(q => q.topic === t.name).length;
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-left">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-8 h-8 rounded-xl ${t.color} flex items-center justify-center text-sm">
+                                <i class="fa-solid ${t.icon}"></i>
+                            </span>
+                            <span class="text-xs font-extrabold text-slate-800 bg-white px-2 py-0.5 rounded-lg border border-slate-200">${count} Soal</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800 line-clamp-1">${t.name}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Kisi-Kisi ${t.kisi}</div>
+                    </div>
+                `;
+            }).join("");
+            document.getElementById("lobby-topic-cards").innerHTML = cardsHtml;
+        }
+
+        function startQuiz() {
+            const filter = document.getElementById("quiz-topic-filter").value;
+            const enableTimer = document.getElementById("quiz-enable-timer").checked;
+            const shuffle = document.getElementById("quiz-shuffle").checked;
+
+            let pool = filter === "ALL" ? [...questions] : questions.filter(q => q.topic === filter);
+            if (pool.length === 0) {
+                showToast("Belum ada soal pada materi ini. Silakan buat soal terlebih dahulu!", "error");
+                return;
+            }
+
+            if (shuffle) {
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+            }
+
+            // Reset state
+            if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+            quizState = {
+                active: true,
+                items: pool,
+                currentIndex: 0,
+                userAnswers: {},
+                doubts: {},
+                timerEnabled: enableTimer,
+                secondsLeft: pool.length * 90, // 1.5 menit per soal
+                totalSeconds: pool.length * 90,
+                timerInterval: null
+            };
+
+            document.getElementById("quiz-lobby").classList.add("hidden");
+            document.getElementById("quiz-result").classList.add("hidden");
+            document.getElementById("quiz-player").classList.remove("hidden");
+
+            const timerBox = document.getElementById("player-timer-box");
+            if (enableTimer) {
+                timerBox.classList.remove("hidden");
+                updateTimerDisplay();
+                quizState.timerInterval = setInterval(() => {
+                    quizState.secondsLeft--;
+                    updateTimerDisplay();
+                    if (quizState.secondsLeft <= 0) {
+                        clearInterval(quizState.timerInterval);
+                        showToast("Waktu habis! Jawaban Anda otomatis dikumpulkan.", "info");
+                        finishQuiz();
+                    }
+                }, 1000);
+            } else {
+                timerBox.classList.add("hidden");
+            }
+
+            renderQuizQuestion();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, quizState.secondsLeft) / 60);
+            const secs = Math.max(0, quizState.secondsLeft) % 60;
+            const display = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            const el = document.getElementById("player-timer-display");
+            el.textContent = display;
+
+            const box = document.getElementById("player-timer-box");
+            if (quizState.secondsLeft <= 60) {
+                box.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-700 font-bold text-sm animate-pulse";
+            } else {
+                box.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm";
+            }
+        }
+
+        function renderQuizQuestion() {
+            const idx = quizState.currentIndex;
+            const item = quizState.items[idx];
+            const total = quizState.items.length;
+
+            document.getElementById("player-q-number").textContent = idx + 1;
+            document.getElementById("player-q-total").textContent = total;
+            document.getElementById("player-badge-topic").textContent = item.topic;
+            document.getElementById("player-badge-level").textContent = `Level ${item.level}`;
+            document.getElementById("player-badge-kisi").textContent = item.kisiNo ? `Kisi No. ${item.kisiNo}` : "Soal Tambahan";
+            document.getElementById("player-q-indicator").textContent = item.indicator || "";
+            document.getElementById("player-q-text").textContent = item.question;
+
+            // Render options A - E
+            const selectedOpt = quizState.userAnswers[idx];
+            const letters = ["A", "B", "C", "D", "E"];
+            const optionsHtml = letters.map(letter => {
+                const isSelected = selectedOpt === letter;
+                const baseCard = isSelected
+                    ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/30"
+                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50";
+                const badgeStyle = isSelected
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-100 text-slate-700 group-hover:bg-slate-200";
+
+                return `
+                    <button type="button" onclick="selectQuizOption('${letter}')" class="group w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 ${baseCard}">
+                        <span class="w-8 h-8 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 transition ${badgeStyle}">
+                            ${letter}
+                        </span>
+                        <span class="text-sm sm:text-base text-slate-800 font-medium pt-1 leading-snug">
+                            ${escapeHtml(item.options[letter])}
+                        </span>
+                    </button>
+                `;
+            }).join("");
+            document.getElementById("player-options-container").innerHTML = optionsHtml;
+
+            // Prev / Next buttons
+            document.getElementById("btn-prev-q").disabled = idx === 0;
+            const nextBtn = document.getElementById("btn-next-q");
+            if (idx === total - 1) {
+                nextBtn.innerHTML = `Selesai <i class="fa-solid fa-check ml-1.5"></i>`;
+                nextBtn.onclick = confirmSubmitQuiz;
+            } else {
+                nextBtn.innerHTML = `Selanjutnya <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+                nextBtn.onclick = () => navigateQuestion(1);
+            }
+
+            // Doubt button state
+            const isDoubt = !!quizState.doubts[idx];
+            document.getElementById("btn-doubt-text").textContent = isDoubt ? "Batal Ragu" : "Ragu-Ragu";
+
+            renderQuizNavigator();
+        }
+
+        function selectQuizOption(letter) {
+            quizState.userAnswers[quizState.currentIndex] = letter;
+            renderQuizQuestion();
+        }
+
+        function toggleDoubtCurrent() {
+            const idx = quizState.currentIndex;
+            quizState.doubts[idx] = !quizState.doubts[idx];
+            renderQuizQuestion();
+        }
+
+        function navigateQuestion(step) {
+            const nextIdx = quizState.currentIndex + step;
+            if (nextIdx >= 0 && nextIdx < quizState.items.length) {
+                quizState.currentIndex = nextIdx;
+                renderQuizQuestion();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            quizState.currentIndex = index;
+            renderQuizQuestion();
+        }
+
+        function renderQuizNavigator() {
+            const total = quizState.items.length;
+            const answeredCount = Object.keys(quizState.userAnswers).length;
+            document.getElementById("nav-answered-summary").textContent = `${answeredCount}/${total} Terjawab`;
+
+            const gridHtml = quizState.items.map((_, i) => {
+                const isCurrent = i === quizState.currentIndex;
+                const isDoubt = !!quizState.doubts[i];
+                const isAnswered = !!quizState.userAnswers[i];
+
+                let cls = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+                if (isDoubt) cls = "bg-amber-400 text-slate-950 font-bold";
+                else if (isAnswered) cls = "bg-emerald-600 text-white font-bold";
+
+                if (isCurrent) cls += " ring-2 ring-offset-2 ring-slate-900";
+
+                return `
+                    <button type="button" onclick="jumpToQuestion(${i})" class="h-10 rounded-xl text-xs font-semibold transition flex items-center justify-center ${cls}">
+                        ${i + 1}
+                    </button>
+                `;
+            }).join("");
+            document.getElementById("player-number-grid").innerHTML = gridHtml;
+        }
+
+        function confirmQuitQuiz() {
+            showConfirmModal(
+                "Keluar dari Latihan Kuis?",
+                "Progres pengerjaan kuis saat ini tidak akan disimpan. Yakin ingin kembali ke halaman awal kuis?",
+                resetToLobby
+            );
+        }
+
+        function confirmSubmitQuiz() {
+            const total = quizState.items.length;
+            const answered = Object.keys(quizState.userAnswers).length;
+            const unanswered = total - answered;
+            const msg = unanswered > 0
+                ? `Masih ada ${unanswered} soal yang belum Anda jawab. Apakah Anda yakin ingin mengumpulkan jawaban sekarang?`
+                : "Semua soal sudah terjawab. Kumpulkan jawaban sekarang untuk melihat skor dan pembahasan?";
+
+            showConfirmModal("Kumpulkan Jawaban Kuis?", msg, finishQuiz);
+        }
+
+        function finishQuiz() {
+            if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+            quizState.active = false;
+
+            const total = quizState.items.length;
+            let correct = 0;
+
+            quizState.items.forEach((item, idx) => {
+                if (quizState.userAnswers[idx] === item.answer) {
+                    correct++;
+                }
+            });
+
+            const wrong = total - correct;
+            const score = Math.round((correct / total) * 100);
+
+            // Hitung waktu terpakai
+            const elapsed = quizState.timerEnabled ? (quizState.totalSeconds - quizState.secondsLeft) : 0;
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            const timeStr = quizState.timerEnabled ? `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}` : "Tanpa Timer";
+
+            let predicate = "Perlu Belajar Lagi";
+            if (score >= 90) predicate = "Predikat: Istimewa (Sangat Kompeten)";
+            else if (score >= 80) predicate = "Predikat: Baik Sekali (Tuntas)";
+            else if (score >= 75) predicate = "Predikat: Baik (Memenuhi KKTP)";
+            else if (score >= 60) predicate = "Predikat: Cukup (Perlu Pengayaan)";
+
+            document.getElementById("res-score-val").textContent = score;
+            document.getElementById("res-correct-val").textContent = correct;
+            document.getElementById("res-wrong-val").textContent = wrong;
+            document.getElementById("res-time-val").textContent = timeStr;
+            document.getElementById("result-predicate").textContent = predicate;
+
+            // Render Pembahasan per nomor
+            const reviewHtml = quizState.items.map((item, idx) => {
+                const userAns = quizState.userAnswers[idx];
+                const isCorrect = userAns === item.answer;
+                const badge = isCorrect
+                    ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check mr-1"></i>Benar</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800"><i class="fa-solid fa-xmark mr-1"></i>${userAns ? "Salah" : "Tidak Dijawab"}</span>`;
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-2xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30"}">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+                                <span class="text-xs font-bold text-slate-600">${item.topic} • Level ${item.level}</span>
+                            </div>
+                            ${badge}
+                        </div>
+                        <p class="text-sm font-semibold text-slate-900 mb-3">${escapeHtml(item.question)}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+                            <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                                <span class="text-slate-500">Jawaban Anda:</span>
+                                <strong class="${isCorrect ? "text-emerald-700" : "text-rose-600"} ml-1">
+                                    ${userAns ? `${userAns}. ${escapeHtml(item.options[userAns])}` : "- (Kosong)"}
+                                </strong>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <span class="text-emerald-800">Kunci Jawaban:</span>
+                                <strong class="text-emerald-900 ml-1">${item.answer}. ${escapeHtml(item.options[item.answer])}</strong>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
+                            <strong class="text-slate-900"><i class="fa-solid fa-book-open text-emerald-600 mr-1"></i> Pembahasan:</strong>
+                            ${escapeHtml(item.explanation || "Sesuai dengan indikator kisi-kisi PSAS PJOK Fase E.")}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("result-review-list").innerHTML = reviewHtml;
+            document.getElementById("quiz-player").classList.add("hidden");
+            document.getElementById("quiz-result").classList.remove("hidden");
+        }
+
+        function resetToLobby() {
+            if (quizState.timerInterval) clearInterval(quizState.timerInterval);
+            document.getElementById("quiz-player").classList.add("hidden");
+            document.getElementById("quiz-result").classList.add("hidden");
+            document.getElementById("quiz-lobby").classList.remove("hidden");
+            updateQuizLobbyCount();
+        }
+
+        // =========================================================================
+        // 6. TAB 2: PEMBUAT SOAL (QUIZ BUILDER)
+        // =========================================================================
+        function populateKisiDropdowns() {
+            const builderSelect = document.getElementById("builder-kisi-select");
+            const genSelect = document.getElementById("gen-kisi-select");
+
+            const optionsHtml = KISI_KISI_DATA.map(k =>
+                `<option value="${k.no}">No. ${k.no} [${k.level}] - ${k.topic}: ${k.submateri}</option>`
+            ).join("");
+
+            builderSelect.innerHTML = `<option value="">-- Pilih Nomor Kisi-Kisi untuk Mengisi Otomatis (Opsional) --</option>` + optionsHtml;
+            genSelect.innerHTML = optionsHtml;
+        }
+
+        function applyKisiToBuilder() {
+            const no = Number(document.getElementById("builder-kisi-select").value);
+            if (!no) return;
+            const kisi = KISI_KISI_DATA.find(k => k.no === no);
+            if (kisi) {
+                document.getElementById("builder-topic").value = kisi.topic;
+                document.getElementById("builder-level").value = kisi.level;
+                document.getElementById("builder-indicator").value = kisi.indicator;
+                showToast(`Indikator Kisi No. ${kisi.no} (${kisi.level}) diterapkan!`, "info");
+            }
+        }
+
+        function createQuestionFromKisi(kisiNo) {
+            resetBuilderForm();
+            switchTab("builder");
+            const select = document.getElementById("builder-kisi-select");
+            select.value = String(kisiNo);
+            applyKisiToBuilder();
+            document.getElementById("builder-question").focus();
+        }
+
+        function handleSaveQuestion(event) {
+            event.preventDefault();
+            const editId = document.getElementById("edit-question-id").value;
+            const kisiNoVal = document.getElementById("builder-kisi-select").value;
+            const topic = document.getElementById("builder-topic").value;
+            const level = document.getElementById("builder-level").value;
+            const indicator = document.getElementById("builder-indicator").value.trim();
+            const questionText = document.getElementById("builder-question").value.trim();
+            const explanation = document.getElementById("builder-explanation").value.trim();
+
+            const checkedRadio = document.querySelector('input[name="correctOption"]:checked');
+            if (!checkedRadio) {
+                showToast("Silakan pilih salah satu kunci jawaban (A–E)!", "error");
+                return;
+            }
+
+            const newQuestionObj = {
+                id: editId || `q-custom-${Date.now()}`,
+                kisiNo: kisiNoVal ? Number(kisiNoVal) : null,
+                topic,
+                level,
+                indicator,
+                question: questionText,
+                options: {
+                    A: document.getElementById("opt-A").value.trim(),
+                    B: document.getElementById("opt-B").value.trim(),
+                    C: document.getElementById("opt-C").value.trim(),
+                    D: document.getElementById("opt-D").value.trim(),
+                    E: document.getElementById("opt-E").value.trim()
+                },
+                answer: checkedRadio.value,
+                explanation: explanation || `Jawaban yang tepat adalah ${checkedRadio.value} sesuai indikator: ${indicator}`
+            };
+
+            if (editId) {
+                const index = questions.findIndex(q => q.id === editId);
+                if (index !== -1) {
+                    questions[index] = newQuestionObj;
+                    showToast("Perubahan soal berhasil disimpan!");
+                }
+            } else {
+                questions.unshift(newQuestionObj);
+                showToast("Soal baru berhasil ditambahkan ke Bank Soal!");
+            }
+
+            saveQuestionsToStorage();
+            resetBuilderForm();
+        }
+
+        function editQuestion(id) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+
+            switchTab("builder");
+            document.getElementById("builder-form-title").textContent = "Edit Soal Pilihan Ganda";
+            document.getElementById("builder-submit-text").textContent = "Simpan Perubahan Soal";
+            document.getElementById("edit-question-id").value = q.id;
+            document.getElementById("builder-kisi-select").value = q.kisiNo ? String(q.kisiNo) : "";
+            document.getElementById("builder-topic").value = q.topic;
+            document.getElementById("builder-level").value = q.level;
+            document.getElementById("builder-indicator").value = q.indicator || "";
+            document.getElementById("builder-question").value = q.question;
+            document.getElementById("opt-A").value = q.options.A;
+            document.getElementById("opt-B").value = q.options.B;
+            document.getElementById("opt-C").value = q.options.C;
+            document.getElementById("opt-D").value = q.options.D;
+            document.getElementById("opt-E").value = q.options.E;
+            document.getElementById("builder-explanation").value = q.explanation || "";
+
+            const radio = document.getElementById(`radio-${q.answer}`);
+            if (radio) radio.checked = true;
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function deleteQuestion(id) {
+            showConfirmModal(
+                "Hapus Soal Ini?",
+                "Soal yang dihapus tidak dapat dikembalikan kecuali Anda melakukan Reset Data Awal.",
+                () => {
+                    questions = questions.filter(q => q.id !== id);
+                    saveQuestionsToStorage();
+                    renderBankViews();
+                    showToast("Soal berhasil dihapus.", "info");
+                }
+            );
+        }
+
+        function resetBuilderForm() {
+            document.getElementById("question-form").reset();
+            document.getElementById("edit-question-id").value = "";
+            document.getElementById("builder-form-title").textContent = "Buat Soal Pilihan Ganda Baru";
+            document.getElementById("builder-submit-text").textContent = "Simpan Soal ke Bank Soal";
+        }
+
+        function renderBuilderDistribution() {
+            const targets = [
+                { name: "Pola Hidup Sehat", target: 12, color: "bg-rose-500" },
+                { name: "Kebugaran Jasmani", target: 11, color: "bg-emerald-500" },
+                { name: "Permainan Bola Basket", target: 13, color: "bg-amber-500" },
+                { name: "Permainan Bola Voli", target: 14, color: "bg-sky-500" }
+            ];
+
+            const html = targets.map(t => {
+                const count = questions.filter(q => q.topic === t.name).length;
+                const pct = Math.min(100, Math.round((count / t.target) * 100));
+                return `
+                    <div>
+                        <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                            <span>${t.name}</span>
+                            <span>${count} / ${t.target} soal</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${t.color} h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            document.getElementById("builder-distribution-bars").innerHTML = html;
+        }
+
+        // =========================================================================
+        // 7. TAB 3: BANK SOAL & 50 INDIKATOR KISI-KISI
+        // =========================================================================
+        function switchBankSubView(view) {
+            currentBankSubView = view;
+            const btnKisi = document.getElementById("subbtn-kisi");
+            const btnQ = document.getElementById("subbtn-questions");
+            const viewKisi = document.getElementById("bank-view-kisi");
+            const viewQ = document.getElementById("bank-view-questions");
+
+            if (view === "kisi") {
+                btnKisi.className = "px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition";
+                btnQ.className = "px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+                viewKisi.classList.remove("hidden");
+                viewQ.classList.add("hidden");
+            } else {
+                btnQ.className = "px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition";
+                btnKisi.className = "px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+                viewQ.classList.remove("hidden");
+                viewKisi.classList.add("hidden");
+            }
+            renderBankViews();
+        }
+
+        function renderBankViews() {
+            const topicFilter = document.getElementById("bank-filter-topic").value;
+            const levelFilter = document.getElementById("bank-filter-level").value;
+            const search = document.getElementById("bank-search").value.toLowerCase().trim();
+
+            // 1. Render Tabel 50 Kisi-Kisi
+            const filteredKisi = KISI_KISI_DATA.filter(k => {
+                const matchTopic = topicFilter === "ALL" || k.topic === topicFilter;
+                const matchLevel = levelFilter === "ALL" || k.level === levelFilter;
+                const matchSearch = !search ||
+                    k.submateri.toLowerCase().includes(search) ||
+                    k.indicator.toLowerCase().includes(search) ||
+                    String(k.no) === search;
+                return matchTopic && matchLevel && matchSearch;
+            });
+
+            const levelBadges = {
+                C1: "bg-slate-100 text-slate-700",
+                C2: "bg-sky-100 text-sky-800",
+                C3: "bg-amber-100 text-amber-800",
+                C4: "bg-purple-100 text-purple-800"
+            };
+
+            const kisiHtml = filteredKisi.map(k => {
+                const linkedCount = questions.filter(q => Number(q.kisiNo) === k.no).length;
+                const statusBadge = linkedCount > 0
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check"></i> ${linkedCount} Soal</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">Kosong</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 text-center font-extrabold text-slate-700">${k.no}</td>
+                        <td class="py-3 px-4 font-semibold text-xs text-slate-800">${k.topic}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600 font-medium">${k.submateri}</td>
+                        <td class="py-3 px-4 text-xs text-slate-700 leading-relaxed">${k.indicator}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${levelBadges[k.level]}">${k.level}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center">${statusBadge}</td>
+                        <td class="py-3 px-4 text-right no-print">
+                            <button onclick="createQuestionFromKisi(${k.no})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Buat Soal
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            document.getElementById("kisi-table-body").innerHTML = kisiHtml || `
+                <tr><td colspan="7" class="py-8 text-center text-sm text-slate-500">Tidak ada indikator kisi-kisi yang sesuai filter pencarian.</td></tr>
+            `;
+
+            // 2. Render Daftar Soal Jadi
+            const filteredQuestions = questions.filter(q => {
+                const matchTopic = topicFilter === "ALL" || q.topic === topicFilter;
+                const matchLevel = levelFilter === "ALL" || q.level === levelFilter;
+                const matchSearch = !search ||
+                    q.question.toLowerCase().includes(search) ||
+                    (q.indicator && q.indicator.toLowerCase().includes(search));
+                return matchTopic && matchLevel && matchSearch;
+            });
+
+            const qHtml = filteredQuestions.map((q, idx) => {
+                const opts = ["A", "B", "C", "D", "E"].map(l => {
+                    const isKey = q.answer === l;
+                    return `
+                        <div class="px-3 py-2 rounded-xl text-xs flex items-start gap-2 ${isKey ? "bg-emerald-50 border border-emerald-300 font-bold text-emerald-900" : "bg-slate-50 text-slate-700"}">
+                            <span class="font-extrabold">${l}.</span>
+                            <span>${escapeHtml(q.options[l])} ${isKey ? '<i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i>' : ''}</span>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">#${idx + 1}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">${q.topic}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">Level ${q.level}</span>
+                                ${q.kisiNo ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">Kisi No. ${q.kisiNo}</span>` : ""}
+                            </div>
+                            <div class="flex items-center gap-2 no-print">
+                                <button onclick="editQuestion('${q.id}')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">
+                                    <i class="fa-solid fa-pen mr-1"></i> Edit
+                                </button>
+                                <button onclick="deleteQuestion('${q.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                                    <i class="fa-solid fa-trash mr-1"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+
+                        ${q.indicator ? `<p class="text-[11px] text-slate-500 italic mb-2">Indikator: ${escapeHtml(q.indicator)}</p>` : ""}
+                        <p class="text-sm sm:text-base font-semibold text-slate-900 mb-4 leading-relaxed">${escapeHtml(q.question)}</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+                            ${opts}
+                        </div>
+
+                        ${q.explanation ? `
+                            <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <strong class="text-slate-800">Pembahasan:</strong> ${escapeHtml(q.explanation)}
+                            </div>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("questions-list-container").innerHTML = qHtml || `
+                <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500">
+                    Tidak ada butir soal yang cocok dengan filter saat ini.
+                </div>
+            `;
+        }
+
+        // Export, Import, Print & Reset
+        function exportQuestionsJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+            const a = document.createElement("a");
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `Bank_Soal_PSAS_PJOK_FaseE_2026.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast("File JSON Bank Soal berhasil diunduh!");
+        }
+
+        function importQuestionsJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error("Format tidak valid");
+                    questions = imported;
+                    saveQuestionsToStorage();
+                    renderBankViews();
+                    showToast(`Berhasil mengimpor ${imported.length} soal!`);
+                } catch (err) {
+                    showToast("Gagal mengimpor file JSON. Pastikan format sesuai.", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function printQuestionSheet() {
+            switchBankSubView("questions");
+            setTimeout(() => window.print(), 200);
+        }
+
+        function confirmResetStorage() {
+            showConfirmModal(
+                "Reset ke Data Awal?",
+                "Semua soal tambahan/perubahan lokal akan dihapus dan dikembalikan ke 16 contoh soal bawaan. Lanjutkan?",
+                () => {
+                    questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                    saveQuestionsToStorage();
+                    renderBankViews();
+                    showToast("Data berhasil dikembalikan ke pengaturan awal.");
+                }
+            );
+        }
+
+        // =========================================================================
+        // 8. TAB 4: GENERATOR SOAL CEPAT (TEMPLATE HELPER C1 - C4)
+        // =========================================================================
+        let currentGeneratedDraft = null;
+
+        function generateTemplateDraft() {
+            const no = Number(document.getElementById("gen-kisi-select").value) || 1;
+            const style = document.getElementById("gen-style-select").value;
+            const kisi = KISI_KISI_DATA.find(k => k.no === no) || KISI_KISI_DATA[0];
+
+            document.getElementById("gen-kisi-meta").innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800">Kisi-Kisi No. ${kisi.no}</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Level ${kisi.level}</span>
+                </div>
+                <div class="text-slate-600"><strong>Materi:</strong> ${kisi.topic}</div>
+                <div class="text-slate-600"><strong>Submateri:</strong> ${kisi.submateri}</div>
+                <div class="text-slate-700 italic">"${kisi.indicator}"</div>
+            `;
+
+            document.getElementById("gen-badge-level").textContent = `Level ${kisi.level}`;
+
+            // Racik draf stimulus pertanyaan sesuai level & gaya
+            let draftQ = "";
+            let tips = "";
+
+            if (style === "case") {
+                draftQ = `Perhatikan ilustrasi berikut terkait materi ${kisi.submateri}: [Tuliskan situasi lapangan/kasus singkat 2–3 kalimat]. Berdasarkan kondisi tersebut, tindakan atau konsep yang paling tepat sesuai dengan ${kisi.submateri.toLowerCase()} adalah...`;
+            } else if (style === "hots") {
+                draftQ = `Dalam kajian ${kisi.topic} khususnya mengenai ${kisi.submateri}, terdapat beberapa ketentuan penting yang harus dipahami peserta didik. Pernyataan berikut ini yang PALING TEPAT (atau KECUALI) dalam menganalisis ${kisi.submateri.toLowerCase()} adalah...`;
+            } else {
+                if (kisi.level === "C1") {
+                    draftQ = `Pada materi ${kisi.topic}, konsep dasar mengenai ${kisi.submateri.toLowerCase()} merupakan pengetahuan fundamental. Yang dimaksud atau ketentuan yang benar terkait ${kisi.submateri.toLowerCase()} adalah...`;
+                } else if (kisi.level === "C2") {
+                    draftQ = `Pemahaman terhadap ${kisi.submateri.toLowerCase()} sangat penting dalam pembelajaran ${kisi.topic}. Penjelasan yang paling tepat mengenai ${kisi.submateri.toLowerCase()} adalah...`;
+                } else if (kisi.level === "C3") {
+                    draftQ = `Dalam praktik ${kisi.topic}, seorang siswa menghadapi situasi yang berkaitan dengan ${kisi.submateri.toLowerCase()}. Penerapan teknik atau aturan yang paling sesuai adalah...`;
+                } else {
+                    draftQ = `Analisislah permasalahan berikut yang berkaitan dengan ${kisi.submateri.toLowerCase()} pada materi ${kisi.topic}. Kesimpulan atau solusi yang paling tepat berdasarkan indikator tersebut adalah...`;
+                }
+            }
+
+            if (kisi.level === "C1") {
+                tips = "Untuk level C1, pastikan keempat pengecoh memiliki satuan/kategori yang seragam (misalnya sama-sama nama tokoh, sama-sama tahun, atau sama-sama ukuran dalam meter).";
+            } else if (kisi.level === "C2") {
+                tips = "Untuk level C2, gunakan kalimat penjelasan yang setara panjangnya antara kunci jawaban dan pengecoh agar siswa tidak menebak dari pilihan terpanjang.";
+            } else if (kisi.level === "C3") {
+                tips = "Untuk level C3, berikan ilustrasi gerakan/skor/posisi yang konkret di pokok soal, lalu jadikan nama teknik atau hasil hitungan sebagai opsi A–E.";
+            } else {
+                tips = "Untuk level C4 (HOTS), hadirkan stimulus berupa studi kasus remaja atau strategi tim sehingga siswa harus menalar sebab-akibat sebelum memilih jawaban.";
+            }
+
+            const draftOpts = {
+                A: `[Opsi Kunci Jawaban Benar tentang ${kisi.submateri}]`,
+                B: `[Pengecoh 1: Konsep yang hampir mirip namun kurang tepat]`,
+                C: `[Pengecoh 2: Istilah/angka dari submateri lain yang berdekatan]`,
+                D: `[Pengecoh 3: Kesalahan umum yang sering dilakukan siswa]`,
+                E: `[Pengecoh 4: Pernyataan yang bertolak belakang dengan aturan]`
+            };
+
+            currentGeneratedDraft = {
+                kisiNo: kisi.no,
+                topic: kisi.topic,
+                level: kisi.level,
+                indicator: kisi.indicator,
+                question: draftQ,
+                options: draftOpts
+            };
+
+            document.getElementById("gen-preview-q").textContent = draftQ;
+            document.getElementById("gen-preview-tips").textContent = tips;
+            document.getElementById("gen-preview-opts").innerHTML = ["A", "B", "C", "D", "E"].map(l => `
+                <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">
+                    <strong class="text-amber-400 mr-1.5">${l}.</strong> ${draftOpts[l]}
+                </div>
+            `).join("");
+        }
+
+        function sendDraftToBuilder() {
+            if (!currentGeneratedDraft) generateTemplateDraft();
+            resetBuilderForm();
+            switchTab("builder");
+
+            document.getElementById("builder-kisi-select").value = String(currentGeneratedDraft.kisiNo);
+            document.getElementById("builder-topic").value = currentGeneratedDraft.topic;
+            document.getElementById("builder-level").value = currentGeneratedDraft.level;
+            document.getElementById("builder-indicator").value = currentGeneratedDraft.indicator;
+            document.getElementById("builder-question").value = currentGeneratedDraft.question;
+            document.getElementById("opt-A").value = currentGeneratedDraft.options.A;
+            document.getElementById("opt-B").value = currentGeneratedDraft.options.B;
+            document.getElementById("opt-C").value = currentGeneratedDraft.options.C;
+            document.getElementById("opt-D").value = currentGeneratedDraft.options.D;
+            document.getElementById("opt-E").value = currentGeneratedDraft.options.E;
+            document.getElementById("radio-A").checked = true;
+
+            showToast("Draf kerangka soal berhasil dimuat ke Pembuat Soal!", "info");
+        }
+
+        // Helper keamanan HTML
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =========================================================================
+        // 9. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            loadQuestionsFromStorage();
+            populateKisiDropdowns();
+            updateAllStats();
+            renderBankViews();
+            generateTemplateDraft();
+        });
+    </script>
+</body>
+</html>
